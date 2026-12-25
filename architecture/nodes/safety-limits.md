@@ -16,6 +16,7 @@ Peer URLs arrive through gossip, so they are attacker-influenced. Before a node 
 - The check covers every address a host resolves to, and the request is then pinned to a checked address, so a different DNS answer at connect time cannot change the destination.
 - Outbound clients follow no redirects, use no proxy, and carry a timeout.
 - The node-to-node fetches in the peer, gossip, shard, mirroring, replication, chat replication, mirror push, and head-conflict confirmation code go through a guarded client. It checks every address a hostname resolves to when it connects, and follows `AVALON_ALLOW_PRIVATE_PEERS` (default false): private and loopback targets are refused unless it is true. A refusal that only that setting would lift is logged as a warning, at most once per target every five minutes. A test fails if one of those modules builds any other kind of client. A new announcer's reachability check uses a client pinned to the address that was checked.
+- libp2p connections follow the same policy. A peer reports its own listen addresses, which can include loopback and container-bridge addresses that mean something else on every other host. A node keeps a refused address out of its DHT routing table, and opens no libp2p connection to one, whether it came from the peer itself, a DHT query reply, hole punching, or a relay hop. A peer that connects from a private address stays connected, but that address is not stored.
 
 ## Hostname lookups
 
